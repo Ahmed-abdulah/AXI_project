@@ -1,6 +1,6 @@
-# AXI_project — Parameterized Vedic-MAC Hardware Accelerator
+# Vedic-MAC Processing Unit 
 
-Parameterized Verilog RTL implementation of a Multiply-Accumulate (MAC) unit and multi-channel MAC array designed for quantized neural network inference. The datapath combines a recursive Vedic multiplier, Carry-Select Adder building blocks, overflow detection, and a piecewise-linear fixed-point Sigmoid activation unit.
+Parameterized Verilog HDL implementation of a Multiply-Accumulate (MAC) unit and multi-channel MAC array designed for artificial neural network processing elements. The datapath combines a recursive Vedic multiplier, Carry-Select Adder building blocks, overflow detection, and a piecewise-linear fixed-point Sigmoid activation unit.
 
 ## Repository Structure
 
@@ -20,6 +20,7 @@ Parameterized Verilog RTL implementation of a Multiply-Accumulate (MAC) unit and
 ## Architecture Highlights
 
 - **Multiplier (`vedic_mult`):** Recursively splits `N`-bit operands into four `(N/2)`-bit sub-multiplications down to `vedic_2x2` base units.
+- **Adder (`sqrt_csla`):** 16-bit Square-Root Carry-Select Adder built with Ripple-Carry Adders (`rca`) and Binary-to-Excess-1 Converters (`bec`).
 - **Accumulator & Control (`mac_unit`):** Accumulates `2*DATA_WIDTH`-bit products into an `ACCUM_WIDTH`-bit register with single-cycle `clear_acc`, registered `valid`, and sticky `overflow` status.
 - **Activation (`sigmoid_activation`):** Approximates Sigmoid in fixed-point (`WIDTH=16`, `FRAC_BITS=11`) using threshold saturation (`0` below `-4`, all-ones above `+4`, linear `0.5 + x/8` in between).
 - **Parallelism (`mac_array`):** Instantiates `NUM_CHANNELS` MAC lanes via a `generate` loop for multi-channel execution.
@@ -35,7 +36,3 @@ vsim -c -do "run -all; quit" work.tb
 ```
 
 Running `work.tb` executes the 8-bit MAC verification suite (`161` test cases across arithmetic, accumulation, overflow, and activation checks) and dumps waveforms to `mac_unit.vcd`.
-
-## Related Software Model
-
-A companion TensorFlow/Keras MNIST training and 8-bit quantization flow (`784 → 128 → 10` MLP in `SW_MODEL/model.py`, exporting `.hex`/`.mem` weights and biases) pairs with this hardware accelerator.
